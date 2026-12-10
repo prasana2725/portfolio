@@ -1,6 +1,6 @@
 // ===== Edit your personal info here =====
 export const profile = {
-  firstName: 'Prasana', lastInitial: 'S',
+  firstName: 'Prasana', lastInitial: '',
   photo: '/images/profile.jpg', // replace public/images/profile.jpg to change your photo
   roles: ['Video editor', 'UI/UX designer', 'Graphic designer', 'Vellore, Katpadi'],
   email: 'prasanasenthil2008@gmail.com', phone: '8124552581', location: 'Vellore, Katpadi',
