@@ -9,8 +9,6 @@ export const profile = {
 socials: [
   { label: 'Instagram', url: 'https://www.instagram.com/prax__fx/' },
   { label: 'Instagram FX', url: 'https://www.instagram.com/prax.aep/' },
-  { label: 'Behance', url: '' },
-  { label: 'LinkedIn', url: '' }
 ],
 }
 export const services = [
