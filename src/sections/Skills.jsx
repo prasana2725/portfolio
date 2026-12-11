@@ -1,5 +1,10 @@
 import { skills } from '../data/profile'
 export default function Skills() {
-  const row = <div className="d" aria-hidden="true">{skills.map(s => <span key={s}>{s}</span>)}</div>
-  return <section id="skills"><div className="mq" aria-label={'Skills: ' + skills.join(', ')}>{row}{row}</div></section>
+  return (
+    <section id="skills">
+      <ul className="skill-grid" aria-label="Skills">
+        {skills.map(skill => <li className="glass-card" key={skill}>{skill}</li>)}
+      </ul>
+    </section>
+  )
 }
