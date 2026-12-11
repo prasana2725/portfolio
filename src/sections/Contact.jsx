@@ -14,7 +14,7 @@ export default function Contact() {
   }
   return (
    <section id="contact" className="w" style={{ paddingTop: '100px', paddingBottom: '100px', marginTop: '60px' }}>
-  <h2 className="d sp" style={{ lineHeight: 1.3, marginBottom: '50px' }} aria-label="Let’s create something amazing."><Split text="Let’s create something " /><span className="p"><Split text="amazing." /></span></h2>
+  <h2 className="d sp" style={{ lineHeight: 1.3, marginBottom: '50px' }} aria-label="Let’s create something amazing."><span style={{ whiteSpace: 'nowrap' }}><Split text="Let’s create something" /></span><br /><span className="p"><Split text="amazing." /></span></h2>
   <div className="ct"><div>
         <a className="l" href={'mailto:' + profile.email}>{profile.email}</a>
         <a className="l" href={'tel:+91' + profile.phone}>+91 {profile.phone}</a>
