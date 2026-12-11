@@ -6,7 +6,13 @@ export const profile = {
   email: 'prasanasenthil2008@gmail.com', phone: '8124552581', location: 'Vellore, Katpadi',
   aboutLead: 'I am a passionate and creative digital content creator specializing in video editing, graphic design, and visual storytelling.',
   aboutMore: 'I enjoy creating engaging digital experiences, experimenting with modern editing techniques, and exploring AI-powered creative tools.',
-  socials: [{ label: 'Instagram', url: '' }, { label: 'Behance', url: '' }, { label: 'LinkedIn', url: '' }], // add your URLs
+socials: [
+  { label: 'Instagram', url: 'https://www.instagram.com/prax__fx/' },
+  { label: 'Instagram FX', url: 'https://www.instagram.com/prax.aep/' },
+  { label: 'Behance', url: '' },
+  { label: 'LinkedIn', url: '' }
+],
+],
 }
 export const services = [
   { title: 'Video editing', items: ['Short-form video editing', 'Social media content', 'Cinematic editing', 'Motion graphics', 'Transitions and effects'] },
