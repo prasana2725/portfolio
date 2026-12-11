@@ -12,7 +12,6 @@ socials: [
   { label: 'Behance', url: '' },
   { label: 'LinkedIn', url: '' }
 ],
-],
 }
 export const services = [
   { title: 'Video editing', items: ['Short-form video editing', 'Social media content', 'Cinematic editing', 'Motion graphics', 'Transitions and effects'] },
