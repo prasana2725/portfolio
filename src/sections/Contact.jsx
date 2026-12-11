@@ -13,8 +13,9 @@ export default function Contact() {
     setStatus('Opening your email app to send.')
   }
   return (
-    <section id="contact" className="w"><h2 className="d sp" aria-label="Let’s create something amazing."><Split text="Let’s create something " /><span className="p"><Split text="amazing." /></span></h2>
-      <div className="ct"><div>
+   <section id="contact" className="w" style={{ paddingTop: '100px', paddingBottom: '100px', marginTop: '60px' }}>
+  <h2 className="d sp" style={{ lineHeight: 1.3, marginBottom: '50px' }} aria-label="Let’s create something amazing."><Split text="Let’s create something " /><span className="p"><Split text="amazing." /></span></h2>
+  <div className="ct"><div>
         <a className="l" href={'mailto:' + profile.email}>{profile.email}</a>
         <a className="l" href={'tel:+91' + profile.phone}>+91 {profile.phone}</a>
         <p style={{ color: 'var(--m)' }}>{profile.location}</p>
