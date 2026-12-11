@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { reduced } from '../hooks/useReducedMotion'
 export const isVideo = (f) => /\.(mp4|webm|mov)$/i.test(f.src) || f.kind === 'video'
 export function Media({ p, full }) {
@@ -7,21 +7,48 @@ export function Media({ p, full }) {
     ? <video src={p.src} poster={p.poster || undefined} muted={!full} loop playsInline preload={full ? 'auto' : 'metadata'} controls={full} autoPlay={full} />
     : <img src={p.src} alt={p.title} loading="lazy" />
 }
-export default function ProjectCard({ p, onOpen }) {
+export default function ProjectCard({ p, onOpen, onRename }) {
   const el = useRef()
+  const [fileName, setFileName] = useState(p.filename ? p.filename.replace(/\.[^.]+$/, '') : '')
+  const [savingName, setSavingName] = useState(false)
+  const [renameError, setRenameError] = useState('')
+  useEffect(() => {
+    if (p.filename) setFileName(p.filename.replace(/\.[^.]+$/, ''))
+  }, [p.filename])
   const vid = () => el.current.querySelector('video')
   const tilt = e => {
     if (reduced) return
     const r = el.current.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5
     el.current.style.transform = `perspective(800px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`
   }
+  const saveName = async e => {
+    e.preventDefault()
+    e.stopPropagation()
+    setRenameError('')
+    setSavingName(true)
+    try {
+      await onRename(p, fileName.trim())
+    } catch (error) {
+      setRenameError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setSavingName(false)
+    }
+  }
   return (
     <article ref={el} className="cd" tabIndex={0} onMouseMove={tilt}
       onMouseEnter={() => { vid()?.play().catch(() => {}); document.getElementById('cur')?.classList.add('big') }}
       onMouseLeave={() => { vid()?.pause(); el.current.style.transform = ''; document.getElementById('cur')?.classList.remove('big') }}
-      onClick={onOpen} onKeyDown={e => e.key === 'Enter' && onOpen()}>
+      onClick={onOpen} onKeyDown={e => e.key === 'Enter' && e.target === e.currentTarget && onOpen()}>
       <div className={'v ' + p.ratio}><Media p={p} /></div>
-      <div className="i"><small>{p.category}</small><h4>{p.title}</h4></div>
+      <div className="i">
+        <small>{p.category}</small><h4>{p.title}</h4>
+        {p.uploaded && p.kind === 'video' && <form className="rename-upload" onClick={e => e.stopPropagation()} onSubmit={saveName}>
+          <label>Rename video file<input type="text" value={fileName} maxLength={100} onChange={e => setFileName(e.target.value)} aria-label={`New filename for ${p.title}`} /></label>
+          <button type="submit" disabled={savingName || !fileName.trim()}>{savingName ? 'Saving…' : 'Save name'}</button>
+          <small>Extension {p.filename.slice(p.filename.lastIndexOf('.'))} is preserved.</small>
+          {renameError && <span className="rename-error" role="alert">{renameError}</span>}
+        </form>}
+      </div>
     </article>
   )
 }

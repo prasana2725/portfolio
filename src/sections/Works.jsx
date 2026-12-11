@@ -4,28 +4,117 @@ import Split from '../components/Split'
 import ProjectCard from '../components/ProjectCard'
 import Modal from '../components/Modal'
 import { CATS, PROJECTS } from '../data/projects'
+import { MAX_VIDEO_UPLOAD_BYTES, MAX_VIDEO_UPLOAD_LABEL } from '../data/uploadLimits'
 import { reduced } from '../hooks/useReducedMotion'
-// The upload button shows only while you run `npm run dev`. Uploads are previews for this session;
-// to keep a file permanently, copy it to public/videos and add it to src/data/projects.js.
+// Uploading and renaming videos is available through the local Vite dev server.
 const SHOW_UPLOAD = import.meta.env.DEV
+
+function readVideoRatio(file) {
+  const src = URL.createObjectURL(file)
+  return new Promise((resolve, reject) => {
+    const video = document.createElement('video')
+    const cleanup = () => {
+      video.onloadedmetadata = null
+      video.onerror = null
+      URL.revokeObjectURL(src)
+    }
+    video.preload = 'metadata'
+    video.onloadedmetadata = () => {
+      const ratio = video.videoHeight > video.videoWidth ? 'r9' : 'r16'
+      cleanup()
+      resolve(ratio)
+    }
+    video.onerror = () => {
+      cleanup()
+      reject(new Error('Could not read video dimensions.'))
+    }
+    video.src = src
+  })
+}
+
+function errorMessage(error) {
+  return error instanceof Error ? error.message : String(error)
+}
+
+function uploadErrorMessage(error) {
+  if (error instanceof TypeError && error.message === 'Failed to fetch') {
+    return 'Upload server unavailable. Run npm run dev; deployed static hosting needs an upload API and persistent storage.'
+  }
+  return errorMessage(error)
+}
+
+function isVideoFile(file) {
+  return file.type.startsWith('video/') || /\.(mp4|m4v|mov|webm|ogv|avi|mkv|mpeg|mpg|3gp|wmv)$/i.test(file.name)
+}
+
 export default function Works() {
-  const [cat, setCat] = useState(CATS[0]), [items, setItems] = useState(PROJECTS), [open, setOpen] = useState(null)
+  const [cat, setCat] = useState(CATS[0]), [items, setItems] = useState(PROJECTS), [open, setOpen] = useState(null), [uploadError, setUploadError] = useState('')
   const grid = useRef()
   const list = useMemo(() => items.filter(p => cat === CATS[0] || p.category === cat), [items, cat])
+  useEffect(() => {
+    let active = true
+    fetch(SHOW_UPLOAD ? '/__portfolio/uploads' : '/videos/uploads.json')
+      .then(async response => {
+        if (response.status === 404 && !SHOW_UPLOAD) return []
+        const uploads = await response.json()
+        if (!response.ok) throw new Error(uploads.error || 'Could not load uploaded projects.')
+        if (!Array.isArray(uploads)) throw new Error('Invalid uploaded-project list.')
+        if (active) setItems(current => {
+          const ids = new Set(current.map(item => item.id).filter(Boolean))
+          return [...uploads.filter(item => !ids.has(item.id)), ...current]
+        })
+      })
+      .catch(error => {
+        if (active) setUploadError(`Could not load uploaded projects: ${errorMessage(error)}`)
+      })
+    return () => { active = false }
+  }, [])
   useEffect(() => {
     if (reduced) return
     const ctx = gsap.context(() => gsap.from('.cd', { y: 60, opacity: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' }), grid)
     return () => ctx.revert()
   }, [list])
-  const upload = e => {
-    ;[...e.target.files].forEach(f => {
-      const src = URL.createObjectURL(f), video = f.type.startsWith('video')
-      const add = ratio => setItems(x => [{ title: f.name.replace(/\.\w+$/, ''), category: video ? 'Video Editing' : 'Graphic Design', ratio, src, kind: video ? 'video' : 'image', description: 'Uploaded preview.' }, ...x])
-      if (!video) return add('r4')
-      const v = document.createElement('video'); v.preload = 'metadata'
-      v.onloadedmetadata = () => add(v.videoHeight > v.videoWidth ? 'r9' : 'r16'); v.src = src
+  const upload = async e => {
+    const files = [...e.currentTarget.files]
+    e.currentTarget.value = ''
+    const errors = []
+    setUploadError('')
+    for (const file of files) {
+      if (!isVideoFile(file)) {
+        const src = URL.createObjectURL(file)
+        setItems(current => [{ title: file.name.replace(/\.\w+$/, ''), category: 'Graphic Design', ratio: 'r4', src, kind: 'image', description: 'Uploaded preview.' }, ...current])
+        continue
+      }
+      try {
+        if (file.size > MAX_VIDEO_UPLOAD_BYTES) {
+          throw new Error(`File exceeds the ${MAX_VIDEO_UPLOAD_LABEL} upload limit.`)
+        }
+        const ratio = await readVideoRatio(file)
+        const query = new URLSearchParams({ filename: file.name, ratio })
+        const response = await fetch(`/__portfolio/uploads?${query}`, {
+          method: 'POST',
+          headers: { 'Content-Type': file.type || 'application/octet-stream' },
+          body: file
+        })
+        const result = await response.json()
+        if (!response.ok) throw new Error(result.error || 'Could not save uploaded video.')
+        setItems(current => [result.project, ...current])
+      } catch (error) {
+        errors.push(`${file.name}: ${uploadErrorMessage(error)}`)
+      }
+    }
+    setUploadError(errors.join(' '))
+  }
+  const renameUploaded = async (project, name) => {
+    const response = await fetch('/__portfolio/uploads/rename', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: project.id, name })
     })
-    e.target.value = ''
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.error || 'Could not rename uploaded video.')
+    setItems(current => current.map(item => item.id === project.id ? result.project : item))
+    setOpen(current => current?.id === project.id ? result.project : current)
   }
   return (
     <section id="works" className="w"><h2 className="d h2 sp" aria-label="Selected works"><Split text="Selected works" /></h2>
@@ -33,7 +122,8 @@ export default function Works() {
         {CATS.map(c => <button key={c} className={c === cat ? 'on' : ''} onClick={() => setCat(c)}>{c}</button>)}
         {SHOW_UPLOAD && <label className="up">+ Upload video or image<input type="file" accept="video/*,image/*" multiple onChange={upload} /></label>}
       </div>
-      <div className="gr" ref={grid}>{list.map((p, i) => <ProjectCard key={p.src + p.title + i} p={p} onOpen={() => setOpen(p)} />)}</div>
+      {SHOW_UPLOAD && uploadError && <p className="upload-error" role="alert">{uploadError}</p>}
+      <div className="gr" ref={grid}>{list.map((p, i) => <ProjectCard key={p.id || p.src + p.title + i} p={p} onOpen={() => setOpen(p)} onRename={renameUploaded} />)}</div>
       {open && <Modal p={open} onClose={() => setOpen(null)} />}
     </section>
   )
