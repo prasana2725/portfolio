@@ -9,6 +9,8 @@ import { reduced } from '../hooks/useReducedMotion'
 // Uploading and renaming videos is available through the local Vite dev server.
 const SHOW_UPLOAD = import.meta.env.DEV
 
+const projectKey = project => project.id || `${project.title}:${project.src}`
+
 function readVideoRatio(file) {
   const src = URL.createObjectURL(file)
   return new Promise((resolve, reject) => {
@@ -48,9 +50,13 @@ function isVideoFile(file) {
 }
 
 export default function Works() {
-  const [cat, setCat] = useState(CATS[0]), [items, setItems] = useState(PROJECTS), [open, setOpen] = useState(null), [uploadError, setUploadError] = useState('')
+  const [cat, setCat] = useState(CATS[0]), [items, setItems] = useState(PROJECTS), [open, setOpen] = useState(null), [uploadError, setUploadError] = useState(''), [unavailable, setUnavailable] = useState(() => new Set())
   const grid = useRef()
-  const list = useMemo(() => items.filter(p => cat === CATS[0] || p.category === cat), [items, cat])
+  const list = useMemo(() => items.filter(p =>
+    typeof p.src === 'string' && p.src.trim() &&
+    !unavailable.has(projectKey(p)) &&
+    (cat === CATS[0] || p.category === cat)
+  ), [items, cat, unavailable])
   useEffect(() => {
     let active = true
     fetch(SHOW_UPLOAD ? '/__portfolio/uploads' : '/videos/uploads.json')
@@ -70,10 +76,13 @@ export default function Works() {
     return () => { active = false }
   }, [])
   useEffect(() => {
-    if (reduced) return
+    if (reduced || !list.length) return
     const ctx = gsap.context(() => gsap.from('.cd', { y: 60, opacity: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' }), grid)
     return () => ctx.revert()
   }, [list])
+  const hideUnavailableProject = project => {
+    setUnavailable(current => new Set(current).add(projectKey(project)))
+  }
   const upload = async e => {
     const files = [...e.currentTarget.files]
     e.currentTarget.value = ''
@@ -123,7 +132,11 @@ export default function Works() {
         {SHOW_UPLOAD && <label className="up">+ Upload video or image<input type="file" accept="video/*,image/*" multiple onChange={upload} /></label>}
       </div>
       {SHOW_UPLOAD && uploadError && <p className="upload-error" role="alert">{uploadError}</p>}
-      <div className="gr" ref={grid}>{list.map((p, i) => <ProjectCard key={p.id || p.src + p.title + i} p={p} onOpen={() => setOpen(p)} onRename={renameUploaded} />)}</div>
+      <div className="gr" ref={grid}>
+        {list.length
+          ? list.map((p, i) => <ProjectCard key={p.id || p.src + p.title + i} p={p} onOpen={() => setOpen(p)} onRename={renameUploaded} canRename={SHOW_UPLOAD} onMediaError={hideUnavailableProject} />)
+          : <div className="projects-empty" role="status"><span>No projects here yet</span><p>Uploaded video and image projects will appear in this category.</p></div>}
+      </div>
       {open && <Modal p={open} onClose={() => setOpen(null)} />}
     </section>
   )

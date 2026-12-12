@@ -1,4 +1,12 @@
-const links = ['Home:hero', 'About:about', 'Services:services', 'Works:works', 'Skills:skills', 'Contact:contact']
+const links = [
+  ['Home', 'hero'],
+  ['About', 'about'],
+  ['Services', 'services'],
+  ['Projects', 'works'],
+  ['Software', 'software'],
+  ['Skills', 'skills'],
+  ['Contact', 'contact']
+]
 export default function Nav() {
-  return <nav aria-label="Main">{links.map(l => { const [t, id] = l.split(':'); return <a key={id} href={'#' + id}>{t}</a> })}</nav>
+  return <nav aria-label="Main">{links.map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
 }
