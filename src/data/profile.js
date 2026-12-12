@@ -6,6 +6,16 @@ export const profile = {
   email: 'prasanasenthil2008@gmail.com', phone: '8124552581', location: 'Vellore, Katpadi',
   aboutLead: 'I am a passionate and creative digital content creator specializing in video editing, graphic design, and visual storytelling.',
   aboutMore: 'I enjoy creating engaging digital experiences, experimenting with modern editing techniques, and exploring AI-powered creative tools.',
+  aboutIntro: `I'm Prasana passionate Video Editor and Creative Designer with 1+ years of experience in visual storytelling. I specialize in cinematic edits, color grading, motion graphics, and creative content. I love transforming simple footage into engaging visual experiences through creativity, emotion, and attention to detail.
+
+Always learning, experimenting, and creating something unique.
+
+Turning Creativity Into Visual Stories.`,
+  glanceStats: [
+    { value: '1', label: 'Years of Experience' },
+    { value: '15', label: 'Projects Delivered' },
+    { value: '2', label: 'Tools Mastered' },
+  ],
 socials: [
   { label: 'Instagram', url: 'https://www.instagram.com/prax__fx/' },
   { label: 'Instagram FX', url: 'https://www.instagram.com/prax.aep/' },

@@ -1,9 +1,8 @@
 const links = [
   ['Home', 'hero'],
   ['About', 'about'],
-  ['Services', 'services'],
-  ['Projects', 'works'],
   ['Software', 'software'],
+  ['Projects', 'works'],
   ['Skills', 'skills'],
   ['Contact', 'contact']
 ]
