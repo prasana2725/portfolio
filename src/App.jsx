@@ -11,10 +11,11 @@ import Works from './sections/Works'
 import Skills from './sections/Skills'
 import Journey from './sections/Journey'
 import Contact from './sections/Contact'
+import { CATS } from './data/projects'
 import { reduced } from './hooks/useReducedMotion'
 gsap.registerPlugin(ScrollTrigger)
 export default function App() {
-  const [ready, setReady] = useState(reduced), bar = useRef()
+  const [ready, setReady] = useState(reduced), [worksCategory, setWorksCategory] = useState(CATS[0]), [scrollToWorks, setScrollToWorks] = useState(false), bar = useRef()
   useEffect(() => {
     const s = () => (bar.current.style.width = (scrollY / (document.body.scrollHeight - innerHeight)) * 100 + '%')
     addEventListener('scroll', s, { passive: true }); return () => removeEventListener('scroll', s)
@@ -33,11 +34,20 @@ export default function App() {
     })
     return () => ctx.revert()
   }, [ready])
+  useLayoutEffect(() => {
+    if (!scrollToWorks) return
+    document.getElementById('works')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setScrollToWorks(false)
+  }, [scrollToWorks])
+  const navigateToWorks = category => {
+    setWorksCategory(category)
+    setScrollToWorks(true)
+  }
   return (
     <>
       {!ready && <Loader onDone={() => setReady(true)} />}
       <div id="bar" ref={bar} /><Cursor /><Nav />
-      <main><Hero /><About /><Services /><Works /><Skills /><Journey /><Contact /></main>
+      <main><Hero onNavigateToWorks={navigateToWorks} /><About /><Services /><Works category={worksCategory} onCategoryChange={setWorksCategory} /><Skills /><Journey /><Contact /></main>
       <footer>© {new Date().getFullYear()} Prasana S</footer>
     </>
   )

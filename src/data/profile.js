@@ -2,7 +2,7 @@
 export const profile = {
   firstName: 'Prasana', lastInitial: 'S',
   photo: '/images/profile.jpg', // replace public/images/profile.jpg to change your photo
-  roles: ['Video editor', 'UI/UX designer', 'Graphic designer', 'Vellore, Katpadi'],
+  roles: ['Video editor', 'Website Developer', 'Graphic designer', 'Vellore, Katpadi'],
   email: 'prasanasenthil2008@gmail.com', phone: '8124552581', location: 'Vellore, Katpadi',
   aboutLead: 'I am a passionate and creative digital content creator specializing in video editing, graphic design, and visual storytelling.',
   aboutMore: 'I enjoy creating engaging digital experiences, experimenting with modern editing techniques, and exploring AI-powered creative tools.',
@@ -23,7 +23,7 @@ socials: [
 }
 export const services = [
   { title: 'Video editing', items: ['Short-form video editing', 'Social media content', 'Cinematic editing', 'Motion graphics', 'Transitions and effects'] },
-  { title: 'UI/UX design', items: ['User interface design', 'Website layouts', 'App interface concepts', 'User experience design'] },
+  { title: 'Web design', items: ['Website design', 'Landing page design', 'Responsive web design', 'Website layouts'] },
   { title: 'Graphic design', items: ['Poster design', 'Promotional graphics', 'Social media creatives', 'Visual branding'] },
 ]
 export const skills = ['CapCut', 'VN App', 'PixVerse AI', 'After Effects', 'Premiere Pro', 'Poster Design']

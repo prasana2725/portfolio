@@ -49,14 +49,14 @@ function isVideoFile(file) {
   return file.type.startsWith('video/') || /\.(mp4|m4v|mov|webm|ogv|avi|mkv|mpeg|mpg|3gp|wmv)$/i.test(file.name)
 }
 
-export default function Works() {
-  const [cat, setCat] = useState(CATS[0]), [items, setItems] = useState(PROJECTS), [open, setOpen] = useState(null), [uploadError, setUploadError] = useState(''), [unavailable, setUnavailable] = useState(() => new Set())
+export default function Works({ category, onCategoryChange }) {
+  const [items, setItems] = useState(PROJECTS), [open, setOpen] = useState(null), [uploadError, setUploadError] = useState(''), [unavailable, setUnavailable] = useState(() => new Set())
   const grid = useRef()
   const list = useMemo(() => items.filter(p =>
     typeof p.src === 'string' && p.src.trim() &&
     !unavailable.has(projectKey(p)) &&
-    (cat === CATS[0] || p.category === cat)
-  ), [items, cat, unavailable])
+    (category === CATS[0] || p.category === category)
+  ), [items, category, unavailable])
   useEffect(() => {
     let active = true
     fetch(SHOW_UPLOAD ? '/__portfolio/uploads' : '/videos/uploads.json')
@@ -77,7 +77,32 @@ export default function Works() {
   }, [])
   useEffect(() => {
     if (reduced || !list.length) return
-    const ctx = gsap.context(() => gsap.from('.cd', { y: 60, opacity: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' }), grid)
+    const mobile = matchMedia('(max-width:760px)').matches
+    const ctx = gsap.context(() => {
+      const imageCards = gsap.utils.toArray('.cd[data-media="image"]')
+      if (imageCards.length) gsap.from(imageCards, { y: 60, opacity: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' })
+      gsap.utils.toArray('.cd[data-media="video"]').forEach((card, index) => {
+        const direction = index % 2 === 0 ? -1 : 1
+        gsap.fromTo(card, {
+          z: mobile ? -420 : -760,
+          xPercent: direction * (mobile ? 20 : 32),
+          rotationY: direction * (mobile ? 24 : 40),
+          rotationX: index % 2 === 0 ? 8 : -8,
+          scale: mobile ? 0.72 : 0.62,
+          opacity: 0.15,
+          transformPerspective: 1100
+        }, {
+          z: 0,
+          xPercent: 0,
+          rotationY: 0,
+          rotationX: 0,
+          scale: 1,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: grid.current, start: 'top 96%', end: 'top 42%', scrub: 0.8 }
+        })
+      })
+    }, grid)
     return () => ctx.revert()
   }, [list])
   const hideUnavailableProject = project => {
@@ -128,7 +153,7 @@ export default function Works() {
   return (
     <section id="works" className="w"><h2 className="d h2 sp" aria-label="Selected works"><Split text="Selected works" /></h2>
       <div className="fl">
-        {CATS.map(c => <button key={c} className={c === cat ? 'on' : ''} onClick={() => setCat(c)}>{c}</button>)}
+        {CATS.map(c => <button key={c} className={c === category ? 'on' : ''} aria-pressed={c === category} onClick={() => onCategoryChange(c)}>{c}</button>)}
         {SHOW_UPLOAD && <label className="up">+ Upload video or image<input type="file" accept="video/*,image/*" multiple onChange={upload} /></label>}
       </div>
       {SHOW_UPLOAD && uploadError && <p className="upload-error" role="alert">{uploadError}</p>}

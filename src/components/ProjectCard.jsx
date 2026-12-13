@@ -8,7 +8,7 @@ export function Media({ p, full, onError }) {
     : <img src={p.src} alt={p.title} loading="lazy" onError={onError} />
 }
 export default function ProjectCard({ p, onOpen, onRename, onMediaError, canRename = false }) {
-  const el = useRef()
+  const el = useRef(), depth = useRef()
   const [fileName, setFileName] = useState(p.filename ? p.filename.replace(/\.[^.]+$/, '') : '')
   const [savingName, setSavingName] = useState(false)
   const [renameError, setRenameError] = useState('')
@@ -16,11 +16,28 @@ export default function ProjectCard({ p, onOpen, onRename, onMediaError, canRena
   useEffect(() => {
     if (p.filename) setFileName(p.filename.replace(/\.[^.]+$/, ''))
   }, [p.filename])
-  const vid = () => el.current.querySelector('video')
+  useEffect(() => {
+    const video = depth.current?.querySelector('video')
+    if (!video || reduced) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        video.play().catch(error => {
+          if (error.name !== 'NotAllowedError') console.error('Could not play project video.', error)
+        })
+      } else {
+        video.pause()
+      }
+    }, { threshold: 0 })
+    observer.observe(el.current)
+    return () => {
+      observer.disconnect()
+      video.pause()
+    }
+  }, [p.src])
   const tilt = e => {
     if (reduced) return
     const r = el.current.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5
-    el.current.style.transform = `perspective(800px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`
+    depth.current.style.transform = `perspective(800px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`
   }
   const saveName = async e => {
     e.preventDefault()
@@ -41,19 +58,21 @@ export default function ProjectCard({ p, onOpen, onRename, onMediaError, canRena
   }
   if (!p.src || mediaUnavailable) return null
   return (
-    <article ref={el} className="cd" tabIndex={0} onMouseMove={tilt}
-      onMouseEnter={() => { vid()?.play().catch(() => {}); document.getElementById('cur')?.classList.add('big') }}
-      onMouseLeave={() => { vid()?.pause(); el.current.style.transform = ''; document.getElementById('cur')?.classList.remove('big') }}
+    <article ref={el} className="cd" data-media={isVideo(p) ? 'video' : 'image'} tabIndex={0} onMouseMove={tilt}
+      onMouseEnter={() => document.getElementById('cur')?.classList.add('big')}
+      onMouseLeave={() => { depth.current.style.transform = ''; document.getElementById('cur')?.classList.remove('big') }}
       onClick={onOpen} onKeyDown={e => e.key === 'Enter' && e.target === e.currentTarget && onOpen()}>
-      <div className={'v ' + p.ratio}><Media p={p} onError={handleMediaError} /></div>
-      <div className="i">
-        <small>{p.category}</small><h4>{p.title}</h4>
-        {canRename && p.uploaded && p.kind === 'video' && <form className="rename-upload" onClick={e => e.stopPropagation()} onSubmit={saveName}>
-          <label>Rename video file<input type="text" value={fileName} maxLength={100} onChange={e => setFileName(e.target.value)} aria-label={`New filename for ${p.title}`} /></label>
-          <button type="submit" disabled={savingName || !fileName.trim()}>{savingName ? 'Saving…' : 'Save name'}</button>
-          <small>Extension {p.filename.slice(p.filename.lastIndexOf('.'))} is preserved.</small>
-          {renameError && <span className="rename-error" role="alert">{renameError}</span>}
-        </form>}
+      <div ref={depth} className="cd-depth">
+        <div className={'v ' + p.ratio}><Media p={p} onError={handleMediaError} /></div>
+        <div className="i">
+          <small>{p.category}</small><h4>{p.title}</h4>
+          {canRename && p.uploaded && p.kind === 'video' && <form className="rename-upload" onClick={e => e.stopPropagation()} onSubmit={saveName}>
+            <label>Rename video file<input type="text" value={fileName} maxLength={100} onChange={e => setFileName(e.target.value)} aria-label={`New filename for ${p.title}`} /></label>
+            <button type="submit" disabled={savingName || !fileName.trim()}>{savingName ? 'Saving…' : 'Save name'}</button>
+            <small>Extension {p.filename.slice(p.filename.lastIndexOf('.'))} is preserved.</small>
+            {renameError && <span className="rename-error" role="alert">{renameError}</span>}
+          </form>}
+        </div>
       </div>
     </article>
   )
