@@ -45,6 +45,14 @@ export default function App() {
   }
   return (
     <>
+      <div className="ambient-background" aria-hidden="true">
+        <span className="ambient-orb ambient-orb--violet" />
+        <span className="ambient-orb ambient-orb--magenta" />
+        <span className="ambient-orb ambient-orb--pink" />
+        <span className="ambient-orb ambient-orb--plum" />
+        <span className="ambient-pulse" />
+        <span className="ambient-particles" />
+      </div>
       {!ready && <Loader onDone={() => setReady(true)} />}
       <div id="bar" ref={bar} /><Cursor /><Nav />
       <main><Hero onNavigateToWorks={navigateToWorks} /><About /><Services /><Works category={worksCategory} onCategoryChange={setWorksCategory} /><Skills /><Journey /><Contact /></main>

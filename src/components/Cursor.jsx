@@ -4,14 +4,14 @@ import { reduced } from '../hooks/useReducedMotion'
 export default function Cursor() {
   useEffect(() => {
     if (reduced || !matchMedia('(pointer:fine)').matches) return
-    const cx = gsap.quickTo('#cur', 'x', { duration: 0.15 }), cy = gsap.quickTo('#cur', 'y', { duration: 0.15 })
-    const gx = gsap.quickTo('#glow', 'x', { duration: 1.2 }), gy = gsap.quickTo('#glow', 'y', { duration: 1.2 })
+    const cx = gsap.quickTo('#cur', 'x', { duration: 0.08 }), cy = gsap.quickTo('#cur', 'y', { duration: 0.08 })
+    const gx = gsap.quickTo('#glow', 'x', { duration: 0.7 }), gy = gsap.quickTo('#glow', 'y', { duration: 0.7 })
     let lastSparkAt = 0
     const move = e => {
       cx(e.clientX); cy(e.clientY); gx(e.clientX); gy(e.clientY)
       const interactive = e.target.closest?.('button, a[href], [role="button"]')
       const now = performance.now()
-      if (now - lastSparkAt > (interactive ? 45 : 32)) {
+      if (now - lastSparkAt > (interactive ? 34 : 24)) {
         lastSparkAt = now
         const spark = document.createElement('span')
         spark.className = `cursor-spark${interactive ? ' cursor-spark-hover' : ''}`
